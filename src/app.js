@@ -270,6 +270,11 @@ try {speaker=localStorage.getItem('haru-natural-voice')==='1'?1:0}catch{}
 function voiceMenu(){
   const form=document.getElementById('speakerPanel');
   if(!form)return;
+  if(!localVoiceEnabled){
+    form.innerHTML='<div><b>Голос озвучки</b><div class=hint>Встроенные записи · второй голос доступен для части примеров.</div></div><div class=pickVoice>'+
+    ['Основной','Второй'].map((name,i)=>'<button aria-pressed="'+(speaker===i)+'" onclick="selectVoice('+i+')">'+(i===speaker?'✓ ':'')+name+'</button>').join('')+'</div>';
+    return;
+  }
   form.innerHTML='<div class=row><div><b>Голос озвучки</b><div class=hint>Supertonic 3 · синтез на Mac</div></div><div class=pickVoice>'+
     ['Женский','Мужской'].map((name,i)=>'<button aria-pressed="'+(speaker===i)+'" onclick="selectVoice('+i+')">'+(i===speaker?'✓ ':'')+name+'</button>').join('')+
     '</div></div><details><summary>Как работает озвучка</summary><p>Supertonic 3 создаёт речь на твоём Mac. Выбор сохраняется в этом браузере. Первый синтез занимает несколько секунд, затем запись сохраняется на диске. Если локальный сервис остановлен, открой Haru.command из папки outputs. Оставь окно Терминала открытым во время занятий. Сервис завершает работу после трёх часов без запросов. Без сервиса доступны встроенные и резервные записи.</p></details>';
@@ -290,11 +295,16 @@ function voiceBtn(k,alt=false){let id=wordsAudio.indexOf(k);return btn(icon,'say
 function sayKey(j,alt=false){listen(wordsAudio[j],alt)}
 let netAbort=null,netTimer=0,clearState=0,offlineUntil=0;
 const localBase='http://127.0.0.1:18743';
+const localVoiceEnabled=location.protocol==='file:'||location.origin===localBase;
 function voiceState(msg,ms=0){let el=$('#engineState');clearTimeout(clearState);el.textContent=msg;el.hidden=!msg;if(ms)clearState=setTimeout(()=>el.hidden=true,ms)}
 function encClip(data){let bytes=new Uint8Array(data),out='';for(let off=0;off<bytes.length;off+=16384)out+=String.fromCharCode(...bytes.subarray(off,off+16384));return btoa(out)}
 async function requestClip(k,second,id){
  const v=speaker!==Number(!!second)?'M1':'F1',idx=wordsAudio.indexOf(k);
  if(localSounds[v][idx])return localSounds[v][idx];
+ if(!localVoiceEnabled){
+   if(v==='M1'&&other[k])return other[k];
+   return localSounds.F1[idx]||clips[k];
+ }
  const fallback=()=>{
  const alt=localSounds[v==='F1'?'M1':'F1'][idx];
  if(seq===id)voiceState((alt?'Второй встроенный голос':'Резервный голос')+' · для синтеза на Mac запусти Haru.command',4000);
