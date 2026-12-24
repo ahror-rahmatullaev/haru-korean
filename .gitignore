@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+voice/super/
+voice/natural/
+*.log
+.env*
+node_modules/
