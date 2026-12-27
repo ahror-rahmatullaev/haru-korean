@@ -6,6 +6,14 @@
 
 В веб-версии доступны встроенные записи. Прогресс сохраняется отдельно от локальной версии.
 
+## План для поступления и TOPIK II
+
+[Мой план](https://ahror-rahmatullaev.github.io/haru-korean/#topik) · [Диалоги](https://ahror-rahmatullaev.github.io/haru-korean/#dialogs) · [Библиотека](https://ahror-rahmatullaev.github.io/haru-korean/#books) · [Быстрые раунды](https://ahror-rahmatullaev.github.io/haru-korean/#quick) · [Письмо](https://ahror-rahmatullaev.github.io/haru-korean/#write)
+
+Настрой дату, время занятий и ориентир по сумме баллов. Дата в плане служит ориентиром и не подтверждает регистрацию. Результаты пробников, заметки и личные цели хранятся в браузере. В 26 учебных диалогах можно скрыть текст, выбрать роль, включить медленную запись и ответить на вопрос. Условия в сценах про гранты вымышлены.
+
+В библиотеке собраны ссылки на восемь открытых образовательных ресурсов. У каждого издания свои условия Creative Commons. Русские задания к главам созданы для Haru.
+
 ## Учёба с нуля
 
 [Первый шаг](https://ahror-rahmatullaev.github.io/haru-korean/#start) · [Все 30 шагов](https://ahror-rahmatullaev.github.io/haru-korean/#steps) · [Алфавит](https://ahror-rahmatullaev.github.io/haru-korean/#letters) · [Свои фразы](https://ahror-rahmatullaev.github.io/haru-korean/#phrases) · [План занятия](https://ahror-rahmatullaev.github.io/haru-korean/#plan)
@@ -14,7 +22,7 @@
 
 ## Быстрый запуск
 
-Скачай весь репозиторий через **Code → Download ZIP**, распакуй архив и открой `index.html` в браузере. Сборка не требуется. Уроки используют готовые аудиозаписи из `assets/audio.js`.
+Скачай весь репозиторий через **Code → Download ZIP**, распакуй архив и открой `index.html` в браузере. Сборка не требуется. Записи загружаются небольшими группами из `assets/speech/`. Сохрани структуру папок.
 
 Прогресс хранится в браузере на устройстве. Если раньше открывал Haru через локальный сервер, используй тот же адрес и профиль браузера. При открытии файла с диска или переходе на другой адрес история занятий может быть отдельной. Запись с микрофона для сравнения голоса остаётся в браузере.
 
@@ -38,4 +46,6 @@ voice/.venv/bin/python voice/haru_service.py --open
 - `src/course.js` и `src/tutor.js` — содержание пошаговых уроков и интерактивная практика.
 - `src/ui.js` — навигация, карта, игры, очки и дневная цель.
 - `assets/` — оформление, иллюстрации, аудио, шрифт Nunito и библиотека FSRS с лицензиями.
-- `voice/` — локальный сервер, синтез и список фраз. Порядок фраз в `bank.json` совпадает с порядком ключей `clips` в `assets/audio.js`.
+- `voice/` — локальный сервер, синтез и список фраз. Индексы в `bank.json` совпадают с `wordsAudio` из `assets/catalog.js`.
+- `src/player.js` — загрузка аудио, воспроизведение и резервные варианты.
+- `src/goal.js`, `src/conversation.js`, `src/scenes.js` и `src/books.js` — план, диалоги и библиотека.

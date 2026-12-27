@@ -87,3 +87,78 @@ button.ruleOption:disabled{opacity:.55}.pickRule button.hit,.pickRule button.mis
 #myNoun{margin:12px 0 0;width:100%;font:inherit;font-size:21px;padding:12px;border-radius:12px;border:1px solid #cddaf8}
 #nounAnswer .attach{padding:8px 0;border-bottom:1px solid #e0e8f7;overflow-wrap:anywhere}
 .attach strong{font-size:21px;max-width:100%}.attach em{font-style:normal;color:#2956dd;background:#ecf2ff;border-radius:6px;padding:1px 3px}
+
+/* TOPIK plan, reading shelf, listening studio */
+.shelf{font-size:16px;line-height:1.52;color:#25385e;min-width:0;overflow-wrap:anywhere}
+.shelf h2{font-size:clamp(26px,2.45vw,36px);letter-spacing:-.85px;line-height:1.17;margin:14px 0}.shelf h3,.targetBox h3{font-size:21px;margin:14px 0 12px;line-height:1.25}
+.shelf p,.goalForm p{font-weight:610;color:#4e6385;margin:10px 0 16px}.shelf small{color:#5b7294;font-size:13px}
+.goalHome{display:grid;grid-template-columns:1.15fr 1.1fr .75fr;border-radius:21px;margin-top:18px;background:#182f60;color:white;overflow:hidden;order:1}
+.goalHome .goalEntry{display:flex;justify-content:flex-start;gap:10px;border-radius:0;align-items:center;text-align:left;background:none;color:white;padding:17px 13px;border:0;box-shadow:none;line-height:1.25;font-size:15px;min-width:0}
+.goalHome .goalEntry:hover{background:#28437e}.goalHome .goalEntry+.goalEntry{border-left:1px solid #38558d}
+.goalEntry .pic{width:26px;flex:none}.goalEntry span{display:grid;gap:4px}.goalEntry b{font-weight:880}.goalEntry small{font-size:12px;color:#cedfff;font-weight:680}.goalEntry .pic:last-child{margin-left:auto;width:13px}
+.segments{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:17px 0}
+.segments button,.paceButton{border-radius:13px;padding:9px 13px;background:#eef2fb;color:#435c85;box-shadow:none;font-size:14px;font-weight:840;border:1px solid transparent}
+.segments button:hover{border-color:#6584ed}.segments button.on{background:#3d63df;color:white;border-color:#3357d0}
+.libraryGrid,.bookGrid,.sprintGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:19px 0}
+.bookGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+button.scenario,.bookItem,.targetBox,button.fastTile{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#fff;border:1px solid #dce4f3;border-radius:19px;padding:19px;box-shadow:0 3px #eef2fa;min-width:0}
+button.scenario:hover,button.fastTile:hover,.bookItem:hover{border-color:#809bf1}
+.shelfTop{display:flex;gap:9px;align-items:center;color:#677fa9;font-size:14px}.shelfTop .pic{width:23px}
+.scenario>b,.fastTile>b{display:block;font-size:19px;margin:16px 0 7px;line-height:1.2;color:#203560;font-weight:900}
+.scenario>span,.fastTile>span{font-size:14px;font-weight:700;color:#61769b;margin-top:auto}
+.coverRow{display:grid;grid-template-columns:84px minmax(0,1fr) 34px;align-items:center;gap:14px}
+.bookItem .coverRow h3{margin:6px 0}.bookItem .coverRow p{font-size:13px;margin:6px 0}.bookItem>.row{margin-top:auto}.bookItem>p{font-size:15px;margin:17px 0}
+button.bookmark{font:26px/1 system-ui;color:#d18906;background:transparent;border:none;box-shadow:none;padding:5px;align-self:start}
+.bookCover{position:relative;isolation:isolate;overflow:hidden;border-radius:5px 10px 10px 5px;box-shadow:inset 5px 0 #10193338, 0 4px #1d31651f;background:#385ad8;color:#fff;height:116px;padding:9px 10px 7px 15px;display:flex;flex-direction:column;justify-content:space-between}
+.bookCover:before,.bookCover:after{content:"";width:73px;height:73px;border-radius:50%;border:1.5px solid #ffffff63;position:absolute;left:16px;top:19px;z-index:-1}.bookCover:after{top:35px;left:26px;background:#ffffff20}
+.bookCover em,.bookCover small{font-size:10px;letter-spacing:1.5px;color:white;font-style:normal}.bookCover small{text-align:right}.bookCover strong{font-size:35px;line-height:1.15;text-align:center}
+.vol1{background:#e66247}.vol2{background:#008675}.vol3{background:#8057d0}.vol4{background:#ba6206}.vol5{background:#19609d}.vol6{background:#bd3362}.vol7{background:#203763}
+.outside{font-weight:850;color:#3458cd;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.programHero{background:linear-gradient(108deg,#173875,#324fb0);padding:25px 28px;color:white;border-radius:22px;position:relative;overflow:hidden;isolation:isolate}
+.programHero:after{content:"목표";position:absolute;right:7%;top:-20%;font:900 180px/1.3 system-ui;transform:rotate(-9deg);color:#ffffff0c;z-index:-1}
+.programHero h2,.programHero b{color:#fff}.programHero p,.programHero small{color:#d7e6ff}.programHero h2{margin-bottom:4px}.programHero p{margin-top:0}
+.metrics{display:flex;gap:38px;border-top:1px solid #ffffff30;padding-top:14px;margin-top:20px}
+.metrics b{font-size:30px;line-height:1.18}.metrics small{display:block;font-size:13px;font-weight:700}
+.planCols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,1fr);gap:29px;align-items:start}
+.planCols .segments{gap:5px}.planCols .segments button{font-size:13px;padding:7px 9px}
+.planTask{display:flex;align-items:center;padding:16px 0;gap:14px;border-bottom:1px solid #e0e8f5}.planTask:last-of-type{margin-bottom:13px}
+.planTask .openTask{display:flex;flex:1;text-align:left;align-items:center;background:transparent;border:0;box-shadow:none;justify-content:space-between;gap:12px;padding:3px;line-height:1.36;color:#213966}
+.openTask small{display:block;margin-top:5px;font-size:14px;font-weight:670}
+.openTask strong{font-size:13px;white-space:nowrap;color:#315ad6}.openTask b{font-size:17px}.openTask:hover b{color:#335be1}
+button.tickGoal{border:1px solid #dae2fa;background:#f1f6ff;color:#315bdd;font-weight:920;height:39px;width:39px;padding:0;flex:none;border-radius:14px;box-shadow:none}
+.achieved .tickGoal{background:#cef6e4;color:#00735a;border-color:#8adbbd}.achieved .openTask b{color:#02755c}
+.targetBox{margin:12px 0 18px;gap:7px}.targetBox:first-child{background:#f0f6ff}.targetBox h3{margin:0}.targetBox p{font-size:15px;margin:1px 0 5px}.targetBox .track{margin:0 0 5px}.targetBox .textbtn{text-align:left;align-self:start}
+.goalForm label,.shelf label{display:block;font-size:15px;font-weight:860;margin:12px 0 5px}
+.goalForm input,.goalForm select,.shelf textarea{display:block;padding:11px 14px;border:1px solid #ccd9ee;border-radius:13px;background:#f9fbff;margin:5px 0 12px;width:100%;max-width:100%;min-width:0;color:#213966;font:inherit;font-size:16px}
+.shelf textarea{resize:vertical}.shelf .pickRule{margin-block:18px}.shelf .ruleOption{white-space:normal;flex:1 1 120px;line-height:1.3;font-size:17px}
+.shelf .ko{font-size:23px;line-height:1.6}.promptKo{white-space:pre-line;font-size:21px;line-height:1.6}
+.audioDeck{padding:22px 26px;border-radius:18px;background:#ebf1ff;margin:18px 0}.audioDeck .paceButton{background:white;color:#3556c5}
+.waveBar{display:flex;align-items:center;gap:5px;justify-content:space-between;height:60px}.waveBar i{background:#7897fb;border-radius:6px;flex:1;max-width:10px}.playing .waveBar i{background:#3b5be1;animation:talkBars .68s ease-in-out infinite alternate}
+@keyframes talkBars{from{transform:scaleY(.3)}to{transform:scaleY(1.32)}}
+.bubble{display:flex;align-items:center;width:89%;gap:10px;margin:12px 0}
+.bubble>b{display:grid;place-items:center;background:#e3ecff;color:#315acb;width:34px;height:34px;border-radius:50%;flex:none}
+.bubble>div{background:#f2f6ff;border-radius:17px 17px 17px 3px;padding:13px 16px;flex:1;min-width:0;border:1px solid transparent}
+.bubble.right{margin-left:auto;flex-direction:row-reverse}.bubble.right>div{border-radius:17px 17px 3px;background:#e5f9f1}
+.bubble.right>b{background:#cef2e3;color:#0f7357}.bubble.mine>b{background:#ffebbd;color:#865315}
+.bubble.speaking>div{border-color:#5983fa;box-shadow:0 0 0 3px #608aff25}
+button.hearLine,button.lineRecord{box-shadow:none;padding:0;background:none;border:0;display:flex;align-items:center;gap:10px;font-size:18px;color:#233764;text-align:left;font-weight:780;line-height:1.5}
+.bubble button .pic{width:23px;height:23px;flex:none}.bubble p{margin:4px 0 0 33px;font-size:15px}.roleBox,.sceneQuiz{margin-top:24px;padding-top:17px;border-top:1px solid #e4ebf7}.roleBox p{font-size:14px}
+button.fastTile{background:#ecf4ff;align-items:start;gap:10px;border:0;padding:22px;box-shadow:0 4px #c9defc}.fastTile.v1{background:#e1f9f0;box-shadow:0 4px #bcead7}.fastTile.v2{background:#fff4d9;box-shadow:0 4px #f3deaf}
+.fastTile .pic{height:42px;width:42px;margin-top:7px}.fastTile b{margin:0}.fastTile strong{font-size:14px;margin-top:9px;color:#2850c8}
+.fastTile small{font-weight:950;letter-spacing:1.1px}.fastTile:hover{filter:saturate(1.3);transform:translateY(-2px)}
+.sidebar{gap:13px}#rail{gap:3px}#rail button{padding-block:10px}
+@media(max-width:1180px){.libraryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.goalEntry>.pic:last-child{display:none}.goalHome .goalEntry{padding:14px 10px;font-size:14px}.goalEntry .pic{width:22px}.bookGrid{grid-template-columns:1fr}.planCols{grid-template-columns:1fr}.planCols>div{min-width:0}}
+@media(max-width:760px){.sprintGrid{grid-template-columns:1fr}.goalHome{margin-top:0;grid-template-columns:repeat(3,1fr)}.goalHome .goalEntry{flex-direction:column;justify-content:flex-start;align-items:flex-start;font-size:13px;line-height:1.2}.goalEntry small{font-size:11px}.goalEntry .pic{width:24px;height:24px}.goalEntry span{gap:6px}
+.programHero{padding:19px}.programHero h2{font-size:24px}.programHero .tag{font-size:10px}.programHero p{font-size:13px}.metrics{gap:12px;justify-content:space-between}.metrics b{font-size:23px}.metrics small{font-size:11px}
+.coverRow{grid-template-columns:60px minmax(0,1fr) 29px;gap:10px}.bookCover{height:93px;padding:8px}.bookCover strong{font-size:25px}.bookItem>.row{flex-wrap:wrap}.bookGrid,.libraryGrid{gap:11px}.bookItem,button.scenario{padding:14px}.bookItem .coverRow h3{font-size:18px}.libraryGrid{grid-template-columns:1fr}
+.shelf .segments button{font-size:13px;padding:8px 10px}.shelf .row{flex-wrap:wrap}.shelf h2{font-size:25px}.shelf .ko,.promptKo{font-size:18px}.shelf .pickRule .ruleOption{font-size:15px;padding:11px 9px}
+.audioDeck{padding:14px}.waveBar{gap:3px}.bubble{gap:6px;width:97%}.bubble>div{padding:10px}.bubble>b{width:23px;height:23px;font-size:13px}.bubble p{margin-left:0;font-size:14px}.bubble button .pic{width:20px;height:20px}.bubble .hearLine{font-size:16px}
+.openTask small{font-size:13px}.openTask strong{font-size:12px}.planTask{gap:8px}.planTask button.tickGoal{width:30px;height:30px;border-radius:10px}.openTask b{font-size:15px}.planTask .openTask{gap:5px}.shelf .outside{font-size:13px}
+button.fastTile{padding:17px;gap:5px}.fastTile .pic{width:30px;height:30px}.shelf .listenRow{margin-top:12px}.scene .modes{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.playing .waveBar i{animation:none}}
+.shelf .programHero .tag{color:#d4eaff}.shelf .outside{display:inline-block}
+.shelf label.chooseDate{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:14px;color:#536c95}
+.chooseDate input{font:inherit;padding:6px;border-radius:10px;max-width:100%;color:#27478e;border:1px solid var(--edge);background:white}
+.hearLine span,.promptKo{word-break:keep-all;overflow-wrap:anywhere}
+#rail button:last-child .pic{height:23px}

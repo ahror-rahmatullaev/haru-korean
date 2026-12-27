@@ -4,7 +4,7 @@ const weekLog=()=>Array.from({length:7},(_,i)=>dateKey(Date.now()+(i-((new Date(
 const studied=k=>!!XP.xp[k]||Object.values(P.days[k]||{}).some(x=>x>0);
 function streak(){let a=numDate(today()),n=0;if(!studied(today()))a-=clockDay;while(studied(dateKey(a))){n++;a-=clockDay}return n}
 const menu=[
- ['home','Обучение','route(0)'],['practice','Тренировка','gym()'],['words','Словарь','route(2)'],['voice','Произношение','voiceSet(0)'],['book','Грамматика','route(3)'],['chat','Диалоги','route(5)'],['pencil','Прописи','route(4)'],['exam','Пробники','route(6)'],['graph','Прогресс','route(7)']
+ ['home','Обучение','route(0)'],['practice','Тренировка','gym()'],['words','Словарь','route(2)'],['voice','Произношение','voiceSet(0)'],['book','Грамматика','route(3)'],['chat','Диалоги','route(5)'],['pencil','Прописи','route(4)'],['exam','Пробники','route(6)'],['graph','Прогресс','route(7)'],['target','План TOPIK','goalPage()'],['book','Учебники','bookShelf()'],['bolt','Быстро','quickHub()']
 ];
 let modal=$('#drawer'),moveMode=0,game=null,feedbackTimer=0;
 const action=(l,fn,cl='act')=>btn(l,fn,cl);
@@ -46,16 +46,16 @@ function home(){
  let active=coachBook.active, ci=readAt()[0],i=active?Math.min(6,ci):nextIdx(),done=s.done.length,opened=groups[i].filter(x=>s.seen.includes(x.id)).length,log=P.days[today()]||{},m=pointDay(),rest=new Set([...s.wrong,...XP.matchErrors,...due().map(x=>x.id)]).size+pending().length;
  let mission=active?paths[ci][0]:done===7?'Закрепи основу':titles[i];
  $('main').innerHTML='<div class=dashboard><div class=core><section class=feature>'+LANDSCAPE+CUB+'<div class=message><span>С нуля &nbsp; · &nbsp; Урок '+(active?ci+1:i+1)+'</span><h1>'+mission+'</h1><p>'+(active?'Шаг '+(readAt()[1]+1)+' · '+lessons[ci][readAt()[1]][0]:done===7?'Вспомни слова и слоги из семи уроков.':['Узнай, почему «а» пишется двумя знаками. Собери первый слог.','Различай согласные по звуку и на письме.','Соедини буквы и прочитай первые слова.','Освой конечные согласные в корейских слогах.','Потренируй похожие гласные и согласные.','Спроси имя и расскажи немного о себе.','Сделай заказ в кафе и спроси дорогу.'][i])+'</p>'+action('<i class=playTri></i>'+(active?'Продолжить':done===7?'Итоговый тест':opened?'Продолжить':'Начать с нуля'),!active&&done===7?'finalMix()':'resumeTutor()','primary launchLesson')+'</div></section>'+
- starter()+'<section class="paper mapbox"><div class=row><h2>Путь обучения</h2>'+action('Все уроки '+art('arrow'),'course()','textbtn')+'</div><div class=subtitle>Хангыль и первые фразы · '+done+' из 7</div>'+road()+'</section>'+
+ homeLinks()+starter()+'<section class="paper mapbox"><div class=row><h2>Путь обучения</h2>'+action('Все уроки '+art('arrow'),'course()','textbtn')+'</div><div class=subtitle>Хангыль и первые фразы · '+done+' из 7</div>'+road()+'</section>'+
  '<div class="row fastlabel"><h2>Быстрая практика</h2>'+action('Все упражнения '+art('arrow'),'gym()','textbtn')+'</div><div class=paircols>'+tile3('pair','Найди пару','5 пар · от 5 XP','pairs()','purple')+tile3('sound','Аудирование','5 вопросов · до 15 XP','quick(2)','aqua')+(rest?tile3('heart','Повторение','Карточек к разбору · '+rest,'revision()','rose'):tile3('target','Мой раунд','8 карточек · 3 навыка','smartRound()','rose'))+tile3('pencil','Прописи','Напиши по образцу','route(4)','amber')+'</div></div>'+
  '<div class=sidepanels><section class="paper goals"><div class=row><h2>Цель на день</h2>'+action('Изменить','prefs()','textbtn')+'</div><div class=targetline><div class="ring '+(m>=XP.goal?'fullring':'')+'" style="--pc:'+Math.min(100,100*m/XP.goal)+'%"><div>'+art(m>=XP.goal?'cup':'bolt')+'</div></div><div><strong>'+m+' <em>/ '+XP.goal+' XP</em></strong><small>'+(m>=XP.goal?'Цель достигнута!':m?'Осталось '+(XP.goal-m)+' XP':'Сделай первый шаг')+'</small></div></div>'+weekHTML()+'</section>'+
- '<section class="paper tasks"><h2>Задания на сегодня</h2>'+quest('book','Дай 5 ответов',log.intro||0,5,'quick(0)')+quest('pair','Найди 5 пар',log.pairs||0,5,'pairs()')+quest('words','Повтори 5 слов',log.words||0,5,'route(2);daily()')+'</section>'+
+ '<section class="paper tasks"><h2>Ежедневные цели</h2>'+quest('book','Дай 5 ответов',log.intro||0,5,'quick(0)')+quest('pair','Найди 5 пар',log.pairs||0,5,'pairs()')+quest('words','Повтори 5 слов',log.words||0,5,'route(2);daily()')+'</section>'+
  '<section class="paper sidegame"><div class=row><h2>Мои слова</h2>'+art('star')+'</div><p>'+(XP.stars.length?'В избранном · '+XP.stars.length:'Сохраняй слова из словаря для отдельной тренировки.')+'</p>'+action(XP.stars.length?'К избранному →':'Открыть словарь →',XP.stars.length?'saved()':'route(2)','textbtn')+'</section></div></div>'
 }
-function course(){popup('Курс корейского','<div class=slot>'+titles.map((l,i)=>action('<span class=number>'+(s.done.includes(i)?'✓':i+1)+'</span>'+l+art('arrow'),'chooseLesson('+i+')','menuoption')).join('')+'</div>'+btn('По шагам','outline()')+btn('Маршрут на 108 дней','roadmap()'))}
-function roadmap(){custom(0);show(head('Подготовка к TOPIK II','План на 108 дней','День '+Math.min(108,planNo()))+'<div class=week>'+['1–7 · Старт','8–35 · База','36–70 · Речь','71–94 · Тексты','95–108 · Тесты'].map((x,j)=>btn(x,'stage('+j+')','')).join('')+'</div><div id=stage></div>');stage(phaseIndex(Math.min(planNo(),108)))}
+function course(){popup('Курс корейского','<div class=slot>'+titles.map((l,i)=>action('<span class=number>'+(s.done.includes(i)?'✓':i+1)+'</span>'+l+art('arrow'),'chooseLesson('+i+')','menuoption')).join('')+'</div>'+btn('По шагам','outline()')+btn('Мой план TOPIK','roadmap()'))}
+function roadmap(){goalPage()}
 function custom(n=1){enter();resetMic();stopClip();q=null;t=-1;section=8;$('main').className='wide';chrome(n)}
-function gym(){custom();show(head('Практика','Выбери тренировку')+starter()+'<div class=roundcta><div><b>'+art('target')+'Мой раунд</b><small>8 карточек по твоим ошибкам и пройденным урокам. Чтение, перевод и аудирование.</small></div>'+go('Начать раунд','smartRound()')+'</div>'+'<div class=paircols>'+
+function gym(){custom();show(head('Практика','Выбери тренировку')+panelLink('bolt','Есть 3, 5 или 10 минут?','Слух, слова и сборка фраз','quickHub()','honey')+starter()+'<div class=roundcta><div><b>'+art('target')+'Мой раунд</b><small>8 карточек по твоим ошибкам и пройденным урокам. Чтение, перевод и аудирование.</small></div>'+go('Начать раунд','smartRound()')+'</div>'+'<div class=paircols>'+
 tile3('pair','Найди пару','Слоги и перевод','pairs()','purple')+tile3('sound','На слух','Распознай 5 записей','quick(2)','aqua')+
 tile3('time','Блиц','60 секунд на ответы','blitz()','mint')+tile3('heart','Разбор ошибок','Повтори сложные карточки','revision()','rose')+
 tile3('voice','Произношение','Сравни свой голос с образцом','voiceSet(0)','rose')+tile3('book','Карточки','Чтение, перевод и письмо','tab(1)','purple')+
@@ -93,7 +93,7 @@ stats=function(){originalStats();$('main .page').insertAdjacentHTML('afterbegin'
 function mainSetup(){
  $('#wordmark').innerHTML=maskTiger+'Haru';
  $('#lang').innerHTML=art('flag')+'Корейский <small>С нуля</small>';
- $('#railEnd').innerHTML=action(art('book')+'С нуля по шагам','outline()','bottomlink')+action(art('target')+'Цель и профиль','prefs()','bottomlink')+action(art('star')+'Избранное','saved()','bottomlink')
+ $('#railEnd').innerHTML=action(art('target')+'Цель и профиль','prefs()','bottomlink')+action(art('star')+'Избранное','saved()','bottomlink')
 }
 let lessonRound=null;
 function smartRound(){

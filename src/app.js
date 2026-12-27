@@ -53,7 +53,7 @@ function current(){let a=s.coach[d],i=a.list[a.n];return a.m===3?novel[d][i]:dec
 function listenCurrent(){listen(current().k)}
 function reveal(){if(shown)return;shown=true;let a=s.coach[d],b=current(),inp=$('#entry'),typed=inp?.value.trim(),norm=x=>x.normalize().replace(/[.!?？。\s]/g,''),match=typed&&norm(typed)===norm(b.k);
 if(inp)inp.disabled=true;
-$('#check').innerHTML='<div class="note '+(typed&&!match?'bad':'good')+'"><h2 lang=ko>'+b.k+'</h2><p>'+b.v+'</p>'+(typed?(match?'Написание совпало.':'Написание отличается. Проверь слоги и частицы.'):'')+'</div><div class=modes><button class=soft onclick="listenCurrent()">▶ Другой голос</button>'+(clips[b.k]?'<button class=soft onclick="listen(current().k,false)">▶ Основной голос</button>':'')+'</div><p class=hint>Оцени первую попытку. Если подсмотрел или сомневаешься, выбери «Повторить».</p><div class=modes><button class=soft onclick="rate(false)">Повторить</button><button class=primary onclick="rate(true)">Получилось ✓</button></div>';listenCurrent()}
+$('#check').innerHTML='<div class="note '+(typed&&!match?'bad':'good')+'"><h2 lang=ko>'+b.k+'</h2><p>'+b.v+'</p>'+(typed?(match?'Написание совпало.':'Написание отличается. Проверь слоги и частицы.'):'')+'</div><div class=modes><button class=soft onclick="listen(current().k,true)">▶ Другой голос</button>'+(clips[b.k]?'<button class=soft onclick="listen(current().k,false)">▶ Основной голос</button>':'')+'</div><p class=hint>Оцени первую попытку. Если подсмотрел или сомневаешься, выбери «Повторить».</p><div class=modes><button class=soft onclick="rate(false)">Повторить</button><button class=primary onclick="rate(true)">Получилось ✓</button></div>';listenCurrent()}
 function rate(ok){
 let a=s.coach[d],i=a.list[a.n],m=a.m;if(!shown)return;shown=false;
 if(a.n<a.total){if(ok)a.hits++;else a.repeat.push(i)}
@@ -207,7 +207,7 @@ function daily(){let ids=pending().slice(0,20),seen=new Set(P.logs.filter(x=>x[1
 function wordStart(ids){run=ids;cur=0;wordView()}
 function wordView(back=false){stopClip();front=!back;let i=run[cur];if(i==null){let next=Object.entries(P.cards).filter(([k])=>k[0]==='w').map(([k,c])=>+new Date(c.due)).sort((a,b)=>a-b)[0];show(head('Словарь','Раунд завершён')+'<p>Ответов в раунде · '+cur+'. '+(next?'Ближайшее повторение · '+pretty(next):'Нет слов на повторение.')+'</p><div class=modes>'+go('К плану','route(0)')+btn('Словарь','route(2)')+'</div>',true);return}
 let [k,v]=lex[i],a=P.cards['w'+i],rev=(a?.reps||0)%2;show(head('Слово '+(cur+1)+' из '+run.length,rev?'Скажи по-корейски':'Вспомни значение',a?'Повторение':'Новое')+meter(cur,run.length)+'<div class="center learn"><div class=ko>'+html(rev?v:k)+'</div>'+(!rev||back?btn('▶ Слушать','speak(lex[run[cur]][0])')+btn('Сравнить голос','studio(lex[run[cur]][0])','voiceLink'):'')+(back?'<div class="note good ko">'+html(rev?k:v)+'</div><a target=_blank rel=noopener href="https://ru.wiktionary.org/wiki/'+encodeURIComponent(k)+'">Другие значения ↗</a>':'')+'</div>'+(back?'<p>Насколько легко вспомнил?</p><div class=modes>'+['Забыл','Трудно','Вспомнил','Легко'].map((x,j)=>btn(x,'grade('+(j+1)+')',j===2?'primary':'soft')).join('')+'</div>':go('Открыть ответ','wordView(true)'))+'<p>'+btn('Выйти','route(2)','hint')+'</p>',true)}
-function grade(g){if(front)return;front=true;let i=run[cur++];record('w'+i,g);wordView()}
+function grade(g){if(front)return;front=true;let i=run[cur++];record('w'+i,g);if(cur>=Math.min(run.length,5))markGoal('words');wordView()}
 function grammar(){show('<div class=teach><h2>Как устроено предложение</h2><p>Начни с короткого «Пью воду». Найди предмет, добавь показатель его роли и поставь действие в конец. Нажми «Свои фразы», чтобы заменить воду на кофе.</p><div class=example>'+tokens('물:вода|을:что?|마셔요:пью')+'<div class=sampleLine><strong>물을 마셔요</strong>'+soundRow('물을 마셔요')+'</div></div><div class=modes>'+go('Свои фразы','phraseLab()')+btn('Своё слово','nounPractice()')+btn('С нуля · Кто я?','tutor(5,0)')+btn('Глаголы','tutor(6,2)')+btn('Времена','tutor(7,1)')+'</div></div><hr>'+head('Конструктор · 150 карточек','Грамматика в предложениях',Object.values(P.build).filter(v=>v.win).length+' собрано')+'<div class=modes>'+go('Продолжить','build(nextGram())')+btn('Случайная фраза','build(Math.floor(150*Math.random()))')+'</div><select aria-label="Раздел грамматики" onchange="unit=+this.value;grammar()">'+units.map((x,j)=>'<option value='+j+' '+(unit==j?'selected':'')+'>'+(j+1)+'. '+x+'</option>').join('')+'</select>'+gram.slice(10*unit,10*unit+10).map(([form,rule,k,v],j)=>{let i=unit*10+j;return '<details><summary>'+(P.build[i]?.win?'✓ ':'')+form+' · '+rule+'</summary><p class=ko>'+k+'</p><p>'+v+'</p>'+ruleBox(i)+'<div class=modes>'+btn('▶ Слушать','speak(gram['+i+'][2])')+btn('Повторить вслух','studio(gram['+i+'][2])')+go('Собрать','build('+i+')')+btn('Диктант','dictate('+i+')')+'</div></details>'}).join(''))}
 let pieces=[],attempted=false;
 function build(i){stopClip();buildId=i;unit=Math.floor(i/10);attempted=false;pieces=gram[i][2].split(' ');order=[];pool=shuffle(pieces.map((_,j)=>j));if(pool.every((v,j)=>v===j))pool.reverse();if(pieces.length<2){dictate(i);return}
@@ -215,11 +215,11 @@ show(head('Фраза '+(i+1)+' / 150',gram[i][3],units[unit])+'<p class=hint>С
 function paintPieces(){$('#arr').innerHTML=order.map((v,j)=>btn(pieces[v],'order.splice('+j+',1);paintPieces()','piece')).join('')||'<small>Здесь появится предложение</small>';$('#pieces').innerHTML=pool.filter(v=>!order.includes(v)).map(v=>btn(pieces[v],'order.push('+v+');paintPieces()','piece')).join('');$('#res').innerHTML=''}
 function checkBuild(){if(order.length!==pieces.length){$('#res').innerHTML='<p>Используй все слова.</p>';return}answerBuild(order.map(j=>pieces[j]).join(' ')===gram[buildId][2],false)}
 function dictate(i){buildId=i;unit=Math.floor(i/10);attempted=false;show(head('Диктант · '+(i+1),'Запиши фразу на слух')+'<div class=modes>'+go('▶ Слушать','speak(gram[buildId][2])')+btn('Медленно','slow=true;speak(gram[buildId][2]);slow=false')+'</div><input id=answer lang=ko autocomplete=off placeholder="Напиши по-корейски" aria-label="Диктант"><div class=modes>'+go('Проверить','answerBuild(clean(document.getElementById(\'answer\').value)===clean(gram[buildId][2]),true)')+btn('Показать образец','answerBuild(false,true)')+'</div><div id=res></div>'+btn('← К темам','grammar()','hint'),true);speak(gram[i][2])}
-function answerBuild(ok,dict){let g=gram[buildId],r=P.build[buildId]??={tries:0,correct:0};if(!attempted){r.tries++;if(ok)r.correct++}attempted=true;if(ok){r.win=true;mark('sentence')}else save();$('#res').innerHTML='<div class="note '+(ok?'good':'bad')+'">'+(ok?'Верно!':'Сравни с образцом')+'<div class=ko>'+g[2]+'</div>'+g[3]+'<p><b>'+g[0]+'</b> · '+g[1]+'</p></div>'+ruleBox(buildId)+'<div class=modes>'+btn('▶ Слушать','speak(gram[buildId][2])')+(!dict?btn('Диктант','dictate(buildId)'):'')+go('Дальше →','build((buildId+1)%150)')+'</div>';speak(g[2])}
+function answerBuild(ok,dict){let g=gram[buildId],r=P.build[buildId]??={tries:0,correct:0};if(!attempted){r.tries++;if(ok)r.correct++}attempted=true;if(ok){r.win=true;mark('sentence');markGoal('learn')}else save();$('#res').innerHTML='<div class="note '+(ok?'good':'bad')+'">'+(ok?'Верно!':'Сравни с образцом')+'<div class=ko>'+g[2]+'</div>'+g[3]+'<p><b>'+g[0]+'</b> · '+g[1]+'</p></div>'+ruleBox(buildId)+'<div class=modes>'+btn('▶ Слушать','speak(gram[buildId][2])')+(!dict?btn('Диктант','dictate(buildId)'):'')+go('Дальше →','build((buildId+1)%150)')+'</div>';speak(g[2])}
 const charAudio=Array.from('아야어여오요우유으이가나다라마바사아자차카타파하애에얘예와왜외워웨위의까따빠싸짜');
 const chars=Array.from('ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅐㅔㅒㅖㅘㅙㅚㅝㅞㅟㅢㄲㄸㅃㅆㅉ가나다라마바사아자차카타파하한글집물산책밥강길');
 let ci=0,tracing=true;
-function writing(){show(head('Прописи · '+(ci+1)+' / '+chars.length,'Напиши по образцу')+btn('← Алфавит','alphabet(Math.min(39,ci))','textbtn')+'<p>Обведи букву пальцем или мышью. Затем скрой образец, напиши по памяти и сравни. Оценка формы — самостоятельная.</p><select aria-label="Выбрать букву" onchange="ci=+this.value;writing()">'+chars.map((c,i)=>'<option value='+i+' '+(i==ci?'selected':'')+'>'+c+'</option>').join('')+'</select> '+btn('▶ Звучание слога','speak(charAudio[ci]||chars[ci])')+'<div style="position:relative"><canvas class=draw width=600 height=600 aria-label="Поле для письма"></canvas></div><div class=modes>'+btn('Скрыть / сверить','tracing=!tracing;trace()')+btn('Очистить','writing()')+go('Следующая →','mark("draw");ci=(ci+1)%chars.length;writing()')+'</div><details><summary>Как строить слог</summary><p>Веди горизонтали слева направо, вертикали сверху вниз. Для 한 напиши ㅎ слева, ㅏ справа, затем ㄴ под ними. Сравни с 글, где ㄱ, ㅡ, ㄹ располагаются сверху вниз.</p></details>',true);
+function writing(){show(head('Прописи · '+(ci+1)+' / '+chars.length,'Напиши по образцу')+btn('← Алфавит','alphabet(Math.min(39,ci))','textbtn')+'<p>Обведи букву пальцем или мышью. Затем скрой образец, напиши по памяти и сравни. Оценка формы — самостоятельная.</p><select aria-label="Выбрать букву" onchange="ci=+this.value;writing()">'+chars.map((c,i)=>'<option value='+i+' '+(i==ci?'selected':'')+'>'+c+'</option>').join('')+'</select> '+btn('▶ Звучание слога','speak(charAudio[ci]||chars[ci])')+'<div style="position:relative"><canvas class=draw width=600 height=600 aria-label="Поле для письма"></canvas></div><div class=modes>'+btn('Скрыть / сверить','tracing=!tracing;trace()')+btn('Очистить','writing()')+go('Следующая →','mark("draw");markGoal("write");ci=(ci+1)%chars.length;writing()')+'</div><details><summary>Как строить слог</summary><p>Веди горизонтали слева направо, вертикали сверху вниз. Для 한 напиши ㅎ слева, ㅏ справа, затем ㄴ под ними. Сравни с 글, где ㄱ, ㅡ, ㄹ располагаются сверху вниз.</p></details>',true);
 let c=$('canvas'),ctx=c.getContext('2d'),pen=false;ctx.lineWidth=21;ctx.lineCap='round';ctx.strokeStyle='#264d47';function pt(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]}
 c.onpointerdown=e=>{pen=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pt(e))};c.onpointermove=e=>{if(pen){ctx.lineTo(...pt(e));ctx.stroke()}};c.onpointercancel=c.onpointerup=()=>pen=false;trace()}
 function trace(){let c=$('canvas');c.style.backgroundImage=(tracing?'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><text text-anchor="middle" x="150" y="224" fill="#d4d8cf" font-family="sans-serif" font-size="215">'+chars[ci]+'</text></svg>')+'"),':'')+'linear-gradient(90deg,transparent 49.8%,#dedcd1 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#dedcd1 50%,transparent 50.2%)'}
@@ -231,18 +231,16 @@ const talks=[
 ['Планы на вечер','같이 먹을까요?|Поедим вместе?','오늘은 못 가요|Сегодня не могу пойти','내일은 어때요?|Как насчёт завтра?','세 시에 만나요|Встретимся в три'],
 ['В университете','장학금을 신청하려고 해요|Собираюсь подать на стипендию','신청서를 쓰셨어요?|Вы заполнили заявление?','아직 안 썼어요|Пока нет','여기에 이름을 쓰기만 하면 돼요|Достаточно написать здесь имя']];
 let talk=0;
-function dialogues(){let lines=talks[talk].slice(1);show(head('Аудирование · '+(talk+1)+' / 6',talks[talk][0])+'<details><summary>Чтение · 7 текстов по сложности</summary>'+texts.map((x,j)=>btn((j+1)+'. '+x[0],'readText('+j+')','listbtn')).join('')+'</details>'+'<div class=modes>'+talks.map((a,j)=>btn(a[0],'talk='+j+';dialogues()',talk==j?'primary':'soft')).join('')+'</div><p>Сначала слушай без текста, затем открой реплику и повтори с той же интонацией. Перескажи сцену от своего лица.</p>'+lines.map((l,j)=>{let [k,v]=l.split('|');return '<div class=block>'+btn('▶ Реплика '+(j+1),'sayLine('+j+')')+'<details><summary>Раскрыть текст</summary><div class=ko>'+k+'</div><p>'+v+'</p></details></div>'}).join('')+go('Дальше →','talk=(talk+1)%6;dialogues()'),true)}
-function sayLine(i){speak(talks[talk][i+1].split('|')[0]);P.read[talk]=1;mark('read')}
 const essays=[['친구를 집에 초대하려고 합니다. 언제 시간이 ( ① )? 토요일에 우리 집에 ( ② )?','① 있으세요 ② 오실 수 있으세요','Спроси, когда собеседник свободен, затем пригласи его в субботу. Соблюдай вежливый стиль.'],['한국어를 잘하고 싶습니다. 그래서 매일 한국어로 일기를 ( ① ). 모르는 단어가 있으면 사전에서 ( ② ).','① 씁니다 ② 찾습니다','В первом пропуске речь о ведении дневника, во втором — о поиске в словаре. Оба предложения оформлены в официальном стиле.']];
 let exam=null,interval;
-function mocks(){let e=P.active;show(head('Самопроверка · TOPIK II','Два тренировочных варианта')+'<p>В каждом варианте 5 вопросов на слух, 5 на чтение и письменное задание с двумя пропусками. На всё 20 минут. Аудио можно повторить. Таймер идёт и после выхода.</p><div class=cols>'+[0,1].map(j=>tile('Вариант '+(j+1),P.papers.filter(x=>x.id===j).length+' завершено · 20 минут',e?.id===j?'Продолжить':'Начать','paper('+j+')')).join('')+'</div><p class=hint>Авторские мини-тесты от базовых заданий к промежуточным. Письмо сверяй с образцом самостоятельно. Оценка из 10 не определяет уровень TOPIK. Одновременно сохраняется один незавершённый вариант.</p><p><a target=_blank href="https://exam.topik.go.kr/nasdata/webnas/raonkeditordata/uploadId/2024/02/20240227_175504804_07236.pdf">Примеры письменных заданий TOPIK ↗</a></p>'+P.papers.slice().reverse().map((r,i)=>btn('Вариант '+(r.id+1)+' · '+pretty(r.time)+' · '+r.score+'/10 →','results(P.papers['+(P.papers.length-i-1)+'])','listbtn')).join(''))}
+function mocks(){let e=P.active;show(head('Самопроверка · TOPIK II','Два тренировочных варианта')+'<div class=modes>'+btn('Мой план','goalPage()')+btn('Письмо 51–54','writingHub()')+btn('Внести баллы','scoreForm()')+'</div>'+'<p>В каждом варианте 5 вопросов на слух, 5 на чтение и письменное задание с двумя пропусками. На всё 20 минут. Аудио можно повторить. Таймер идёт и после выхода.</p><div class=cols>'+[0,1].map(j=>tile('Вариант '+(j+1),P.papers.filter(x=>x.id===j).length+' завершено · 20 минут',e?.id===j?'Продолжить':'Начать','paper('+j+')')).join('')+'</div><p class=hint>Авторские мини-тесты от базовых заданий к промежуточным. Письмо сверяй с образцом самостоятельно. Оценка из 10 не определяет уровень TOPIK. Одновременно сохраняется один незавершённый вариант.</p><p><a target=_blank href="https://exam.topik.go.kr/nasdata/webnas/raonkeditordata/uploadId/2024/02/20240227_175504804_07236.pdf">Примеры письменных заданий TOPIK ↗</a></p>'+P.papers.slice().reverse().map((r,i)=>btn('Вариант '+(r.id+1)+' · '+pretty(r.time)+' · '+r.score+'/10 →','results(P.papers['+(P.papers.length-i-1)+'])','listbtn')).join(''))}
 function paper(i){if(P.active&&P.active.id!==i&&P.active.end>Date.now()){mocks();$('main section').insertAdjacentHTML('afterbegin','<div class="note bad">Сначала заверши текущий вариант. '+btn('Вернуться к нему','paper(P.active.id)')+'</div>');return}
 if(P.active&&P.active.end<=Date.now()){exam=P.active;submitExam();return}
 exam=P.active??={id:i,n:0,answers:[],end:Date.now()+1200000,opts:Array.from({length:10},()=>shuffle([2,3,4,5])),essay:''};save();item()}
 function item(){clearInterval(interval);stopClip();let {id,n}=exam,a=tests[id*10+n];show('<div class=row><span class=tag>'+(n<5?'Аудирование':n<10?'Чтение':'Письмо')+' · '+(n+1)+' / 11</span><b id=clock></b></div>'+meter(n,11)+(n===10?'<p class=ko>'+essays[id][0]+'</p><p>Впиши два пропущенных фрагмента.</p><textarea rows=3 oninput="exam.essay=this.value;save()">'+html(exam.essay)+'</textarea>':(n<5?go('▶ Слушать','speak(tests[exam.id*10+exam.n][0])'):'<p class=ko>'+a[0]+'</p>')+'<h3>'+a[1]+'</h3>'+exam.opts[n].map(v=>btn(a[v],'choose('+v+')','choice '+(exam.answers[n]===v?'other':''))).join(''))+'<div class="rule row">'+btn('← Назад',n?'exam.n--;item()':'mocks()')+go(n===10?'Сдать работу':'Дальше →',n===10?'submitExam()':'exam.n++;item()')+'</div>',true);save();
 function tick(){if(!$('#clock')){clearInterval(interval);return}let left=Math.ceil((exam.end-Date.now())/1000);if(left<=0){submitExam();return}$('#clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}interval=setInterval(tick,500);tick()}
 function choose(v){exam.answers[exam.n]=v;item()}
-function submitExam(){clearInterval(interval);let r={...exam,time:Date.now(),score:exam.answers.filter(x=>x===2).length};P.papers.push(r);delete P.active;mark('exam');results(r)}
+function submitExam(){clearInterval(interval);let r={...exam,time:Date.now(),score:exam.answers.filter(x=>x===2).length};P.papers.push(r);markGoal('mock');delete P.active;mark('exam');results(r)}
 function results(r){let listenScore=r.answers.slice(0,5).filter(x=>x===2).length;show(head('Вариант '+(r.id+1),'Результат · '+r.score+' из 10')+'<p>Аудирование '+listenScore+'/5 · Чтение '+(r.score-listenScore)+'/5</p>'+tests.slice(10*r.id,10*r.id+10).map((a,j)=>'<details><summary>'+(r.answers[j]===2?'✓':'✕')+' '+(j+1)+'. '+a[1]+'</summary><p>'+a[0]+'</p>'+(j<5?btn('▶ Слушать','speak(tests['+(r.id*10+j)+'][0])'):'')+'<p>Твой ответ · '+(a[r.answers[j]]||'пропуск')+'</p><b>'+a[2]+'</b><p>'+a[6]+'</p></details>').join('')+'<h3>Письмо · самопроверка</h3><p>'+essays[r.id][0]+'</p><p>Твой ответ · '+html(r.essay||'пропуск')+'</p><p>Один вариант · '+essays[r.id][1]+'</p><p>'+essays[r.id][2]+'</p>'+btn('К вариантам','mocks()'),true)}
 function stats(){let logs=P.logs,last=logs.filter(x=>x[0]>Date.now()-7*clockDay),known=Object.keys(P.cards).filter(k=>k[0]==='w'),win=Object.values(P.build).filter(x=>x.win).length;
 let days=Array.from({length:7},(_,j)=>dateKey(Date.now()-(6-j)*clockDay)),counts=days.map(z=>last.filter(r=>dateKey(r[0])===z).length),past=new Set(),first=last.filter(r=>{let k=r[1]+dateKey(r[0]);if(past.has(k))return false;past.add(k);return true});
@@ -263,7 +261,7 @@ const texts=[
 ['Учёба в группе','혼자 공부할 때는 어려운 문제가 나오면 바로 답을 보곤 했다. 친구들과 공부하기 시작한 후에는 서로 풀이 방법을 설명한다. 시간이 더 걸리지만 배운 내용을 오래 기억할 수 있다.','Когда я учился один, то при встрече с трудной задачей сразу смотрел ответ. Теперь мы с друзьями объясняем друг другу решения. Это занимает больше времени, но материал дольше остаётся в памяти.','Какое преимущество заметил автор?','Лучше запоминает','Тратит меньше времени','Не встречает сложных задач','Связка 지만 показывает, что главный результат следует за оговоркой о времени.'],
 ['Технологии и обучение','번역 기술이 발전하면서 외국어를 배울 필요가 없다는 의견도 있다. 그러나 대화에서는 단어의 뜻뿐만 아니라 상대방의 말투와 문화적 배경도 중요하다. 따라서 번역기는 학습을 돕는 도구로 활용하는 것이 바람직하다.','С развитием перевода некоторые считают, что языки учить незачем. Но в разговоре наряду со значением слов важны манера речи и культурный контекст. Поэтому переводчик стоит использовать как помощника в обучении.','Какова позиция автора?','Переводчик помогает учиться','Иностранные языки больше не нужны','Нужно полностью отказаться от перевода','따라서 вводит вывод самого автора, а первое предложение передаёт чужую позицию.']];
 function readText(i){let x=texts[i];show(head('Текст '+(i+1)+' из 7',x[0])+'<div class=modes>'+btn('▶ Слушать текст','speak(texts['+i+'][1])')+btn('0,75×','listen(texts['+i+'][1],false,.75)')+'</div><p class=ko>'+x[1]+'</p><h3>'+x[3]+'</h3><div id=reading>'+shuffle([4,5,6]).map(j=>btn(x[j],'readAnswer('+i+','+j+')','choice')).join('')+'</div><details><summary>Перевод</summary><p>'+x[2]+'</p></details>'+btn('← Все диалоги','dialogues()'),true)}
-function readAnswer(i,j){let x=texts[i];$('#reading').innerHTML='<div class="note '+(j===4?'good':'bad')+'">'+(j===4?'Верно! ':'Ответ · '+x[4]+'. ')+x[7]+'</div>'+go('Следующий текст →','readText('+((i+1)%7)+')');mark('read')}
+function readAnswer(i,j){if(j===4)markGoal('read');let x=texts[i];$('#reading').innerHTML='<div class="note '+(j===4?'good':'bad')+'">'+(j===4?'Верно! ':'Ответ · '+x[4]+'. ')+x[7]+'</div>'+go('Следующий текст →','readText('+((i+1)%7)+')');mark('read')}
 
 let speaker=0;
 try {speaker=localStorage.getItem('haru-natural-voice')==='1'?1:0}catch{}
@@ -277,7 +275,7 @@ function voiceMenu(){
   }
   form.innerHTML='<div class=row><div><b>Голос озвучки</b><div class=hint>Supertonic 3 · синтез на Mac</div></div><div class=pickVoice>'+
     ['Женский','Мужской'].map((name,i)=>'<button aria-pressed="'+(speaker===i)+'" onclick="selectVoice('+i+')">'+(i===speaker?'✓ ':'')+name+'</button>').join('')+
-    '</div></div><details><summary>Как работает озвучка</summary><p>Supertonic 3 создаёт речь на твоём Mac. Выбор сохраняется в этом браузере. Первый синтез занимает несколько секунд, затем запись сохраняется на диске. Если локальный сервис остановлен, открой Haru.command из папки outputs. Оставь окно Терминала открытым во время занятий. Сервис завершает работу после трёх часов без запросов. Без сервиса доступны встроенные и резервные записи.</p></details>';
+    '</div></div><details><summary>Как работает озвучка</summary><p>Supertonic 3 создаёт речь на твоём Mac. Выбор сохраняется в этом браузере. Первый синтез занимает несколько секунд, затем запись сохраняется на диске. Если локальный сервис остановлен, открой Haru.command. Оставь окно Терминала открытым во время занятий. Сервис завершает работу после трёх часов без запросов. Без сервиса доступны встроенные и резервные записи.</p></details>';
 }
 function selectVoice(i){
   speaker=i;
@@ -288,56 +286,15 @@ function selectVoice(i){
 
 let actx=null,playing=null,seq=0,playBtn=null,vocal=null,stream=null,timerId=0,micTicket=0,recordUrl='',recordOf='',voiceItem='',fromVoice=null;
 function audioEnd(){if(playBtn){playBtn.classList.remove('voicing');playBtn.removeAttribute('aria-busy')}playBtn=null}
-function stopClip(){seq++;clearTimeout(netTimer);if(netAbort)netAbort.abort();netAbort=null;voiceState("");audioEnd();player.pause();player.onended=null;player.onerror=null;if(playing){playing.onended=null;try{playing.stop()}catch{}playing=null}}
 function errSound(message){let x=$('#soundError');x.hidden=false;x.textContent=message;clearTimeout(x.hide);x.hide=setTimeout(()=>x.hidden=true,7000)}
 function activeAudio(){try{if(!actx||actx.state==='closed')actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume().catch(()=>{});return actx}catch{return null}}
-function voiceBtn(k,alt=false){let id=wordsAudio.indexOf(k);return btn(icon,'sayKey('+id+','+alt+')','sound').replace('<button','<button aria-label="Прослушать '+html(k)+'"')}
+function voiceBtn(k,alt=false){let id=soundIds.get(k);return btn(icon,'sayKey('+id+','+alt+')','sound').replace('<button','<button aria-label="Прослушать '+html(k)+'"')}
 function sayKey(j,alt=false){listen(wordsAudio[j],alt)}
-let netAbort=null,netTimer=0,clearState=0,offlineUntil=0;
+let netAbort=null,clearState=0,offlineUntil=0;
 const localBase='http://127.0.0.1:18743';
 const localVoiceEnabled=location.protocol==='file:'||location.origin===localBase;
 function voiceState(msg,ms=0){let el=$('#engineState');clearTimeout(clearState);el.textContent=msg;el.hidden=!msg;if(ms)clearState=setTimeout(()=>el.hidden=true,ms)}
 function encClip(data){let bytes=new Uint8Array(data),out='';for(let off=0;off<bytes.length;off+=16384)out+=String.fromCharCode(...bytes.subarray(off,off+16384));return btoa(out)}
-async function requestClip(k,second,id){
- const v=speaker!==Number(!!second)?'M1':'F1',idx=wordsAudio.indexOf(k);
- if(localSounds[v][idx])return localSounds[v][idx];
- if(!localVoiceEnabled){
-   if(v==='M1'&&other[k])return other[k];
-   return localSounds.F1[idx]||clips[k];
- }
- const fallback=()=>{
- const alt=localSounds[v==='F1'?'M1':'F1'][idx];
- if(seq===id)voiceState((alt?'Второй встроенный голос':'Резервный голос')+' · для синтеза на Mac запусти Haru.command',4000);
- return alt||null};
- if(offlineUntil>Date.now())return fallback();
- const ctrl=netAbort=new AbortController();
- netTimer=setTimeout(()=>ctrl.abort(),45000);
- const spin=setTimeout(()=>{if(seq===id)voiceState('Готовлю озвучку на Mac…')},240);
- try{
- const r=await fetch(localBase+'/audio/'+v+'/'+idx,{headers:{'X-Haru':'voice'},signal:ctrl.signal,credentials:'omit',cache:'no-store'});
- if(!r.ok||!r.headers.get('Content-Type')?.startsWith('audio/mpeg'))throw Error();
- let bytes=await r.arrayBuffer();if(bytes.byteLength<1000)throw Error();
- const value=encClip(bytes);localSounds[v][idx]=value;if(seq===id)voiceState('');return value;
- }catch{if(seq===id)offlineUntil=Date.now()+4000;return fallback()}
- finally{clearTimeout(spin);if(seq===id){clearTimeout(netTimer);netAbort=null}}
-}
-
-const wordsAudio=Object.keys(clips);
-async function listen(k,second=false,rate=slow?.75:1){
-if(vocal?.state==='recording')stopRec();$('#myRecording')?.pause();
-stopClip();let id=seq,raw=second&&other[k]||clips[k];if(!raw){errSound('Нет записи для этого примера.');return}
-$('#soundError').hidden=true;let el=window.event?.target?.closest?.('button')||document.activeElement;
-if(el?.tagName==='BUTTON'&&el.isConnected){playBtn=el;el.classList.add('voicing');el.setAttribute('aria-busy','true')}
-let ctx=activeAudio(),remote=await requestClip(k,second,id);
-if(id!==seq)return;
-let url='data:audio/mpeg;base64,'+raw;
-if(remote){raw=remote;url='data:audio/mpeg;base64,'+raw}
-let over=()=>{if(seq===id)audioEnd()};
-async function backupAudio(){
-if(seq!==id)return;
-try{if(!ctx)throw Error();let buf=await ctx.decodeAudioData(Uint8Array.from(atob(raw),c=>c.charCodeAt(0)).buffer);if(seq!==id)return;if(ctx.state!=='running')throw Error();playing=ctx.createBufferSource();playing.buffer=buf;playing.playbackRate.value=rate;playing.connect(ctx.destination);playing.onended=over;playing.start()}
-catch{if(seq===id){over();errSound('Звук заблокирован. Нажми «Слушать» ещё раз или открой файл в Safari или Chrome.')}}}
-try{player.src=url;player.playbackRate=rate;player.preservesPitch=true;player.onended=over;await player.play();if(seq===id)player.onerror=backupAudio}catch{await backupAudio()}}
 function play(i){listen(deckItems[i].k,false)}
 function speak(k){listen(k,false)}
 function controls(i){return '<div class=sounds>'+btn('▶ Слушать','listen(deckItems['+i+'].k,false,1)','primary')+btn('0,75×','listen(deckItems['+i+'].k,false,.75)')+btn('Другой голос','listen(deckItems['+i+'].k,true,1)')+'</div>'+(q?'':'<div class=center>'+btn('Сравнить свой голос →','studio(deckItems['+i+'].k)','voiceLink')+'</div>')}
@@ -354,7 +311,7 @@ function resetMic(){micTicket++;clearTimeout(timerId);if(vocal?.state==='recordi
 function studio(k){
 if(t!==9){fromVoice=t===0?()=>tab(0):section===2?()=>{route(2);if(run[cur]!=null)wordView(!front)}:section===3?()=>route(3):()=>route(0)}
 resetMic();stopClip();q=null;t=9;dock(-1);topLinks();let set=sets[voiceGroup],items=speakItems();voiceItem=k||items[voiceIndex];let j=wordsAudio.indexOf(voiceItem);
-show(head('Тренажёр речи','Произношение')+'<div id=speakerPanel></div>'+'<div class=modes>'+sets.map((a,i)=>btn(a[0],'voiceSet('+i+')',!k&&voiceGroup===i?'other':'soft')).join('')+'</div>'+
+show(head('Тренажёр речи','Произношение')+'<div id=speakerPanel></div><button class=textbtn onclick="audioTest()">Проверить звук</button>'+'<div class=modes>'+sets.map((a,i)=>btn(a[0],'voiceSet('+i+')',!k&&voiceGroup===i?'other':'soft')).join('')+'</div>'+
 (!k?'<p>'+set[1]+'</p><div class=modes>'+items.map((w,i)=>btn(w,'voiceIndex='+i+';studio()',i===voiceIndex?'primary':'soft')).join('')+'</div>':'')+
 '<div class="center rule"><div class="ko sample" lang=ko>'+html(voiceItem)+'</div><div class="modes voiceMode">'+go('▶ Слушать','listen(voiceItem,false,1)')+btn('0,75×','listen(voiceItem,false,.75)')+(other[voiceItem]?btn('Другой голос','listen(voiceItem,true,1)'):'')+'</div></div>'+
 '<div class=recbox><b>Повтори и сравни</b><p class=hint>По кнопке включится микрофон на срок до 10 секунд. Запись хранится в этой вкладке до смены примера или выхода. Ты сам оцениваешь сходство.</p><div id=micui aria-live=polite>'+btn('● Записать себя','startRec()','primary')+'</div></div>'+

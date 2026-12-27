@@ -6,7 +6,10 @@ import json,os,sys,threading,time,webbrowser,urllib.request,secrets,re,traceback
 base=Path(__file__).resolve().parent
 os.chdir(base)
 page=base.parent/'index.html'
-assets={'/src/course.js':'text/javascript; charset=utf-8','/src/tutor.js':'text/javascript; charset=utf-8','/assets/fsrs.js': 'text/javascript; charset=utf-8', '/assets/audio.js': 'text/javascript; charset=utf-8', '/assets/art.js': 'text/javascript; charset=utf-8', '/src/app.js': 'text/javascript; charset=utf-8', '/src/ui.js': 'text/javascript; charset=utf-8', '/assets/style.css': 'text/css; charset=utf-8', '/assets/Nunito.ttf': 'font/ttf'}
+assets={'/assets/style.css':'text/css; charset=utf-8','/assets/Nunito.ttf':'font/ttf'}
+for folder in ('src','assets','assets/speech'):
+ for script in (page.parent/folder).glob('*.js'):
+  assets['/'+script.relative_to(page.parent).as_posix()]='text/javascript; charset=utf-8'
 bank=json.loads((base/'bank.json').read_text())
 port=18743
 host='127.0.0.1'

@@ -27,7 +27,7 @@ function outline(){
  show('<div class=teach>'+head('С нуля','От первой буквы до разговора')+
  '<p>Сначала разбери пример, потом собери новый по памяти. Пропусти знакомые темы. Если за день успел только один шаг, завтра продолжи с него.</p>'+
  '<div class=modes>'+go('Продолжить','resumeTutor()')+btn('Как заниматься','strategy()')+(due?btn('Повторить · '+due,'ruleReview()'):'')+'</div>'+
- '<div class=pathbar>'+panelLink('pencil','Алфавит','Буквы и звуки','alphabet()','minty')+panelLink('chat','Свои фразы','Конструктор','phraseLab()','honey')+panelLink('time','После базы','План на 108 дней','roadmap()')+'</div>'+
+ '<div class=pathbar>'+panelLink('pencil','Алфавит','Буквы и звуки','alphabet()','minty')+panelLink('chat','Свои фразы','Конструктор','phraseLab()','honey')+panelLink('time','После базы','Мой план TOPIK','roadmap()')+'</div>'+
  lessons.map((row,i)=>'<div class=chapter><div class=row><h3>'+(i+1)+'. '+paths[i][0]+'</h3><small>'+passes(i)+' / '+row.length+'</small></div><p>'+paths[i][1]+'</p>'+row.map(([title],j)=>btn('<b>'+(skill(i,j)?.passed?'✓':(j+1))+'</b><span>'+title+'</span>'+art('arrow'),'tutor('+i+','+j+')','substep '+(skill(i,j)?.passed?'mastered':''))).join('')+
  (i<7?'<div class=modes>'+btn('Карточки','jump('+i+')')+btn('Тест урока','jump('+i+');start(groups['+i+'],0,true)')+'</div>':'<div class=modes>'+go('К грамматике','route(3)')+'</div>')+'</div>').join('')+'</div>')
 }
@@ -123,7 +123,7 @@ function checkStep(){
  a.phase='win';let r=skill(i,j)||{stage:0},counted=!r.passed||r.next<=today();
  if(a.help){r.stage=0;r.next=today()}
  else if(counted){r.next=dateKey(numDate(today())+[1,3,7,14,30][Math.min(r.stage,4)]*clockDay);r.stage=Math.min(r.stage+1,4)}
- r.passed=true;coachBook.skills[stepKey(i,j)]=r;
+ r.passed=true;if(reviewList)markGoal('words');else if(i>=7||passes(i)>=lessons[i].length-1)markGoal('learn');coachBook.skills[stepKey(i,j)]=r;
  let next=j+1<lessons[i].length?j+1:lessons[i].findIndex((_,k)=>!skill(i,k)?.passed);
  if(!reviewList){coachBook.active=next!==-1;coachBook.place=[i,next===-1?j:next];if(i<7)XP.here=i}
  let xp=0;if(r.earned!==today()&&counted){xp=a.help?1:3;r.earned=today();earn(xp)}save();
@@ -226,7 +226,12 @@ function deepLink(){
   case '#steps':outline();break;
   case '#letters':alphabet();break;
   case '#phrases':phraseLab();break;
-  case '#plan':strategy();break;
+  case '#plan':case '#topik':goalPage();break;
+  case '#books':bookShelf();break;
+  case '#dialogs':dialogues();break;
+  case '#quick':quickHub();break;
+  case '#write':writingHub();break;
+  case '#sound':voiceSet(0);break;
   case '#grammar':route(3);break;
   default:route(0);return
  }
