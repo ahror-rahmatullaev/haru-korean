@@ -49,7 +49,7 @@ class Local(BaseHTTPRequestHandler):
   global active
   if self.headers.get('Host')!=addr or self.headers.get('Origin','') not in ('',url,'null'):return self.sendbytes(b'',code=403)
   path=urlsplit(self.path).path
-  movie=re.fullmatch(r'/assets/lessons/((?:0[1-9]|10)\.(mp4|mp3|png))',path)
+  movie=re.fullmatch(r'/assets/lessons/(e?(?:0[1-9]|10)\.(mp4|mp3|png))',path)
   if movie:
    active=time.monotonic()
    content=(page.parent/'assets'/'lessons'/movie[1])

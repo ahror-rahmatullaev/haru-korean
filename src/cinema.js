@@ -2,9 +2,24 @@
 drawings.films='<rect x="1" y="5" width="30" height="23" rx="7" fill="#5e60dc"/><rect x="1" y="3" width="30" height="22" rx="7" fill="#8c8aff"/><path d="M13 8.5L23 14L13 20Z" stroke="white" fill="white" stroke-linejoin="round" stroke-width="2"/>';
 const cinemaState=s.cinema??={at:{},finished:{},answers:{},speed:1};
 const mediaRoot='assets/lessons/';
-const lessonFile=(i,type)=>mediaRoot+String(i+1).padStart(2,'0')+'.'+type;
+const lessonFile=(i,type)=>mediaRoot+(type!=='png'&&cinemaState.narrator==='e'?'e':'')+String(i+1).padStart(2,'0')+'.'+type+(location.hostname.endsWith('github.io')?'?v=motion2':'');
+function voiceSwitch(i,sound){
+ return '<div class=filmVoices><span>Голос урока</span>'+['Ксения','Евгений'].map((name,n)=>{
+  let active=(cinemaState.narrator==='e')===!!n;
+  return '<button aria-pressed="'+active+'" onclick="changeNarrator('+i+','+sound+','+n+')">'+(active?'✓ ':'')+name+'</button>'
+ }).join('')+'</div>'
+}
+function changeNarrator(i,sound,n){
+ const el=$('#lessonMedia'),time=el.ended?0:el.currentTime;
+ cinemaState.narrator=n?'e':'k';save();
+ watchFilm(i,null,sound,true,time)
+}
 const screenTime=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 const movieTheme=i=>'movieTheme'+(i%3);
+// Times from the first edition refer to a different recording. Keep the old bookmarks.
+if(!cinemaState.motion){
+ cinemaState.originalAt=cinemaState.at;cinemaState.at={};cinemaState.motion=true
+}
 const filmPosition=i=>cinemaState.at[i]||0;
 const movieTopics=['Хангыль','Речь','Поступление'];
 const topicFor=i=>i<5?0:i<8?1:2;
@@ -38,7 +53,7 @@ function films(group=-1){
   if(group!==-1&&topicFor(n)!==group)return '';
   return btn('<span class="filmCover '+movieTheme(n)+'"><small>'+(cinemaState.finished[n]?'✓ ':'')+String(n+1).padStart(2,'0')+'</small><b lang=ko>'+e.cover+'</b><span class=movieTime>'+screenTime(e.duration)+'</span><i class=bigPlay></i></span>'+meter(filmPosition(n)||(cinemaState.finished[n]?e.duration:0),e.duration)+'<strong>'+e.title+'</strong><small>'+e.steps.length+(e.steps.length===5?' тем · ':' темы · ')+movieTopics[topicFor(n)]+(cinemaState.answers[n]?' · тест ✓':'')+'</small>','watchFilm('+n+')','filmCard')
  }).join('');
- show('<div class=movies><div class=row><h2>Видеоуроки</h2><b class=muted>'+done+' из '+episodes.length+'</b></div><p>36 коротких разборов на русском с корейскими примерами. Можно смотреть или только слушать.</p>'+videoHero(i,v)+'<div class=movieGroups>'+['Все',...movieTopics].map((a,n)=>btn(a,'films('+(n-1)+')',n===group+1?'chosen':'')).join('')+'</div><div class=filmGrid>'+cards+'</div></div>')
+ show('<div class=movies><div class=row><h2>Видеоуроки</h2><b class=muted>'+done+' из '+episodes.length+'</b></div><p>36 разборов с анимацией. Пиши за карандашом, слушай и повторяй. В плеере можно выбрать голос.</p>'+videoHero(i,v)+'<div class=movieGroups>'+['Все',...movieTopics].map((a,n)=>btn(a,'films('+(n-1)+')',n===group+1?'chosen':'')).join('')+'</div><div class=filmGrid>'+cards+'</div></div>')
 }
 function videoHero(i,v){
  return '<div class="movieHero '+movieTheme(i)+'"><div><small>'+(filmPosition(i)?'ПРОДОЛЖИТЬ  ·  '+screenTime(filmPosition(i)):'УРОК '+(i+1)+'  ·  '+screenTime(v.duration))+'</small><h2>'+v.title+'</h2>'+btn('▶  Смотреть','watchFilm('+i+',null,false,true)','watchNow')+btn(art('sound')+' Аудио','watchFilm('+i+',null,true,true)','audioNow')+'</div><div class=movieTiles lang=ko>'+v.steps[0].parts.split('|').slice(0,2).map(x=>'<b>'+x.split(':')[0]+'</b>').join('')+'</div></div>'
@@ -62,7 +77,8 @@ function hearStep(i,j){
 }
 function seekMovie(seconds){
  const m=$('#lessonMedia');
- m.currentTime=Math.max(0,seconds);playLessonMedia(m)
+ m.currentTime=Math.max(0,seconds);playLessonMedia(m);
+ if($('.movieViewport').getBoundingClientRect().top<55)$('.movieViewport').scrollIntoView({block:'center'})
 }
 function watchFilm(i,j=null,sound=false,auto=false,from=null){
  const v=episodes[i];if(!v)return films();
@@ -72,9 +88,9 @@ function watchFilm(i,j=null,sound=false,auto=false,from=null){
 
  const media=sound?'<div class="radioBoard '+movieTheme(i)+'"><small>АУДИОУРОК · '+(i+1)+'</small><b id=currentSample lang=ko></b><p id=currentVoice></p></div><audio id=lessonMedia controls></audio>':'<video playsinline controls id=lessonMedia poster="'+lessonFile(i,'png')+'"></video><div id=filmCaption></div>';
  const chapters=v.steps.map((step,n)=>btn('<span>'+screenTime(step.start)+'</span>'+step.title,'seekMovie('+step.start+')','chapter')).join('');
- const script=v.steps.map(step=>'<h3>'+step.title+'</h3>'+step.lines.map(([tm,l],k)=>btn('<small>'+screenTime(tm)+'</small><span>'+l+(k===4?' · '+step.gloss:'')+'</span>','seekMovie('+tm+')','cue')).join('')).join('');
+ const script=v.steps.map(step=>'<h3>'+step.title+'</h3>'+step.beats.map(([tm,l],k)=>btn('<small>'+screenTime(tm)+'</small><span>'+l+(k===6?' · '+step.gloss:'')+'</span>','seekMovie('+tm+')','cue')).join('')).join('');
  show('<div class=movies><div class="row movieTop">'+btn('‹ Все видео','films()','textbtn')+'<span>Урок '+(i+1)+' из '+episodes.length+'</span></div><h2>'+v.title+'</h2>'+
- '<div class=movieLayout><div><div class=movieViewport>'+media+'</div><div id=movieError role=status hidden></div>'+
+ '<div class=movieLayout><div>'+voiceSwitch(i,sound)+'<div class=movieViewport>'+media+'</div><div id=movieError role=status hidden></div>'+
  '<div class=movieControls>'+btn('↺ 10 с','seekMovie(document.getElementById("lessonMedia").currentTime-10)','soft')+
  '<select id=movieSpeed aria-label="Скорость воспроизведения">'+[.65,.8,1,1.25,1.5].map(n=>'<option value="'+n+'">'+String(n).replace('.',',')+'×</option>').join('')+'</select>'+
  btn(sound?'▶ Видео':art('sound')+'Только аудио','swapMovie('+i+','+!sound+')','soft')+
@@ -84,7 +100,7 @@ function watchFilm(i,j=null,sound=false,auto=false,from=null){
  '<div class=movieQuiz><small>ПРОВЕРЬ СЕБЯ</small><h3>'+movieChecks[i][0]+'</h3><div>'+movieChecks[i][1].map((l,n)=>btn(l,'movieResponse('+i+','+n+',this)','soft')).join('')+'</div><p role=status id=answerFilm></p></div>'+
  '<div class="row afterMovie">'+btn('С начала','seekMovie(0)','textbtn')+(i<9?go('Урок '+(i+2)+' →','watchFilm('+(i+1)+')'):go('Перейти к плану TOPIK','goalPage()'))+'</div>'+
  '<details class=movieScript><summary>Текст урока с таймкодами</summary>'+script+'</details></div>');
- const a=$('#lessonMedia'),speed=$('#movieSpeed'),wait=$('#movieWait'),sub=[...document.querySelectorAll('.cue')],chap=[...document.querySelectorAll('.chapter')],lines=v.steps.flatMap(x=>x.lines);
+ const a=$('#lessonMedia'),speed=$('#movieSpeed'),wait=$('#movieWait'),sub=[...document.querySelectorAll('.cue')],chap=[...document.querySelectorAll('.chapter')],lines=v.steps.flatMap(x=>x.beats);
  let atStep=-1,atLine=-1,lastSecond=-1,prev=start;
  function sync(t){
   const ix=Math.max(0,v.steps.findLastIndex(x=>x.start<=t+.025)),line=Math.max(0,lines.findLastIndex(x=>x[0]<=t+.025)),step=v.steps[ix];
@@ -94,14 +110,14 @@ function watchFilm(i,j=null,sound=false,auto=false,from=null){
   }
   if(line!==atLine){
    atLine=line;sub.forEach((el,n)=>el.classList.toggle('live',n===line));
-   const k=line%5;
-   if(!sound)$('#filmCaption').textContent=k===2?'Повтори вслух · '+lines[line][1]:k===4?lines[line][1]+' · '+step.gloss:lines[line][1];
+   const k=line%8,spoken=lines[line][1];
+   if(!sound)$('#filmCaption').textContent=k===4?'Повтори вслух · '+spoken:k===6?spoken+' · '+step.gloss:spoken;
    if(sound){
-    $('#currentSample').textContent=k===3?step.hint:k>=2?lines[line][1]:step.parts.split('|').map(x=>x.split(':')[0]).join('  ');
-    $('#currentVoice').textContent=k===2?'Послушай и повтори':k===4?step.gloss:lines[line][1]
+    $('#currentSample').textContent=k===5?step.hint:k===4||k===6?spoken:k===7?step.lines[4][1]:step.parts.split('|').map(x=>x.split(':')[0]).join('  ');
+    $('#currentVoice').textContent=k===4?'Послушай и повтори':k===6?step.gloss:spoken
    }
   }
-  const gate=step.lines[4][0]-1.9;
+  const gate=step.lines[4][0]-2.4;
   if(wait.checked&&!a.paused&&prev<gate&&t>=gate&&t<gate+1){a.pause();flash('Ответь вслух и нажми ▶ для проверки.')}
   prev=t
  }
