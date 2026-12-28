@@ -2,6 +2,7 @@
 const pendingAudio=new Map(), deviceClips=new Map();
 let liveStop=null,sceneRun=null,deviceUtterance=null,mediaURL='';
 function stopClip(){
+ document.querySelectorAll('#lessonMedia,#stepPlayer audio').forEach(el=>el.pause());
  seq++;
  if(sceneRun){sceneRun.cancelled=true;sceneRun=null;resetSceneButtons()}
  if(netAbort)netAbort.abort();

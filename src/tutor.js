@@ -74,7 +74,7 @@ function lessonShell(content){
  let {i,j,x,phase,reviewList}=trek;
  let nav=lessons[i].map(([l],n)=>btn((skill(i,n)?.passed?'✓ ':'' )+l,'tutor('+i+','+n+')','substep '+(j===n?'selected':''))).join('');
  let page='<div class=tutorGrid><div class="paper teach lessonUnit"><div class=row>'+btn('‹ Все шаги','outline()','textbtn')+'<b class=muted>'+(reviewList?'Повторение · осталось '+(reviewList.length+1):'Урок '+(i+1)+' · шаг '+(j+1)+' из '+lessons[i].length)+'</b></div>'+meter(j+(phase==='win'?1:.4),lessons[i].length)+
- '<div class=tutPhase>'+(phase==='learn'?'Разбираем пример':phase==='recall'?'Теперь без образца':'Шаг пройден')+'</div><h2>'+x[0]+'</h2>'+content+'</div>'+
+ '<div class=tutPhase>'+(phase==='learn'?'Разбираем пример':phase==='recall'?'Теперь без образца':'Шаг пройден')+'</div><h2>'+x[0]+'</h2>'+(phase==='learn'?mediaStrip(i,j):'')+content+'</div>'+
  '<div class=tutorSide><section class="paper teach"><h3>'+paths[i][0]+'</h3>'+nav+(i<7?btn('Карточки урока →','cardsNow('+i+')','textbtn'):'')+'</section><section class="paper teach goalMemo"><h3>'+art('target')+'Проверь себя</h3><p>'+paths[i][1]+'</p>'+btn('Как заниматься','strategy()','textbtn')+'</section>'+panelLink(i<5?'pencil':'chat',i<5?'Алфавит':'Свои фразы',i<5?'Послушать буквы':'Конструктор',i<5?'alphabet()':'phraseLab()','minty')+'</div></div>';
  $('main').innerHTML=page;window.scrollTo(0,0)
 }
@@ -221,7 +221,10 @@ function nounInput(k,set=true){
  $('#nounAnswer').innerHTML='<div class=ruleDetail>Последний слог <b>'+c+'</b> '+(f?'заканчивается согласной <b>'+f+'</b>.':'заканчивается гласной.')+'</div>'+endings.map((a,j)=>'<div class="row attach"><span>'+names[j]+'</span><strong>'+k+'<em>'+a+'</em></strong></div>').join('')+'<p>Выбирай одну строку по роли слова. Для «пью воду» нужен объект 물을. Для «это вода» нужна связка 물이에요.</p>'+btn('Разобрать по слогам','openBlocks(document.getElementById("myNoun").value.trim().normalize())')
 }
 function deepLink(){
+ const filmMatch=/^#video-([1-9]|10)$/.exec(location.hash);
+ if(filmMatch){watchFilm(+filmMatch[1]-1);return}
  switch(location.hash){
+  case '#videos':films();return;
   case '#start':tutor(0,0);break;
   case '#steps':outline();break;
   case '#letters':alphabet();break;

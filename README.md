@@ -6,6 +6,12 @@
 
 В веб-версии доступны встроенные записи. Прогресс сохраняется отдельно от локальной версии.
 
+## Видеоуроки
+
+[Все 10 уроков](https://ahror-rahmatullaev.github.io/haru-korean/#videos) · [Начать с гласных](https://ahror-rahmatullaev.github.io/haru-korean/#video-1) · [Собеседование в вузе](https://ahror-rahmatullaev.github.io/haru-korean/#video-9) · [Заявка на стипендию](https://ahror-rahmatullaev.github.io/haru-korean/#video-10)
+
+В видео 36 разборов. Слушай русское объяснение, повторяй корейский пример и ответь самостоятельно. Включи «Пауза перед ответом», если нужно больше времени. Нажми на тему или строку расшифровки для перехода к нужному моменту. Для экономии трафика открывай аудио с главной карточки раздела. Готовые MP4 и MP3 лежат в `assets/lessons/`. Озвучка синтезирована локально в Supertonic 3. Даты и ответы в упражнениях условные.
+
 ## План для поступления и TOPIK II
 
 [Мой план](https://ahror-rahmatullaev.github.io/haru-korean/#topik) · [Диалоги](https://ahror-rahmatullaev.github.io/haru-korean/#dialogs) · [Библиотека](https://ahror-rahmatullaev.github.io/haru-korean/#books) · [Быстрые раунды](https://ahror-rahmatullaev.github.io/haru-korean/#quick) · [Письмо](https://ahror-rahmatullaev.github.io/haru-korean/#write)

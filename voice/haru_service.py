@@ -49,6 +49,35 @@ class Local(BaseHTTPRequestHandler):
   global active
   if self.headers.get('Host')!=addr or self.headers.get('Origin','') not in ('',url,'null'):return self.sendbytes(b'',code=403)
   path=urlsplit(self.path).path
+  movie=re.fullmatch(r'/assets/lessons/((?:0[1-9]|10)\.(mp4|mp3|png))',path)
+  if movie:
+   active=time.monotonic()
+   content=(page.parent/'assets'/'lessons'/movie[1])
+   if not content.is_file():return self.sendbytes(b'',code=404)
+   size=content.stat().st_size
+   req=re.fullmatch(r'bytes=(\d*)-(\d*)',self.headers.get('Range',''))
+   first,last=0,size-1
+   if req:
+    if req[1]:
+     first=int(req[1]);last=min(last,int(req[2])) if req[2] else last
+    elif req[2]:first=max(0,size-int(req[2]))
+    if first>last:
+     self.send_response(416)
+     self.send_header('Content-Range',f'bytes */{size}')
+     self.end_headers()
+     return
+   self.send_response(206 if req else 200)
+   self.send_header('Accept-Ranges','bytes')
+   if req:self.send_header('Content-Range',f'bytes {first}-{last}/{size}')
+   self.send_header('Content-Type',{'mp4':'video/mp4','mp3':'audio/mpeg','png':'image/png'}[movie[2]])
+   self.send_header('Content-Length',str(last-first+1))
+   self.end_headers()
+   try:
+    with content.open('rb') as f:
+     f.seek(first)
+     self.wfile.write(f.read(last-first+1))
+   except (BrokenPipeError,ConnectionResetError):pass
+   return
   if path=='/ping':return self.sendbytes(b'haru-voice/1')
   if path=='/':
    active=time.monotonic()
